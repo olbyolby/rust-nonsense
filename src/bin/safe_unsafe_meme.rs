@@ -1,7 +1,7 @@
-// Extremely "safe" code that causes memory corruption with neither `unsafe` nor a soundness hole.
 use std::io::{Seek, Write};
 use std::fs::OpenOptions;
 
+// Extremely "safe" code that causes memory corruption with neither `unsafe` nor a soundness hole.
 fn main() {
     let some_data = "Memory safety is important to ensure your Rust code does not exhibit undefined behavior or memory corruption.";
 
@@ -15,4 +15,5 @@ fn main() {
     // In theory, Rust can optimize some_data directly into this println!, since Rust doesn't change it and it's "immutable", but hopefully not.
     println!("{}", some_data)
 }
+
 
