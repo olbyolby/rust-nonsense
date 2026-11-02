@@ -1,6 +1,7 @@
-use std::{fmt::Display, io::{Read, StdinLock, Write}, mem::MaybeUninit, ops::{Add, Div, Mul, Sub}};
+use std::{fmt::Display, io::{Read, StdinLock, Write}};
 
 #[derive(Clone, Copy, Debug)]
+#[allow(unused)] // Needed because these are only contstructed by transmute, but the compiler does not know that
 enum Op {
     Add = 0,
     Subtract = 1,
@@ -60,13 +61,13 @@ fn main() {
     let mut right = integer("Right number", ">");
 
     {
-        let left = &raw mut left as usize;
-        let right = &raw mut right as usize;
+        let left = (&raw mut left).expose_provenance();
+        let right = (&raw mut right).expose_provenance();
         
         println!("\x1B[33mWARNING: It is undefined behavior to enter an invalid choice. ;>\x1B[0m");
         println!("Do you want to modify left or right?\nLeft: {}\nRight: {}\nNone: 0", left, right);
         loop {
-            let choice = integer("Choice", ">") as *mut i128;
+            let choice: *mut i128 = std::ptr::with_exposed_provenance_mut(integer("Choice", ">") as usize);
 
             // Safety: Assume the user is competent
             if let Some(choice) = unsafe { choice.as_mut() } {
@@ -111,10 +112,10 @@ fn integer(prompt: &str, indicator: &str) -> i128 {
 fn consume_number(stdin: &mut StdinLock) -> Result<Option<i128>, &'static str> {
     let mut number = 0i128;
 
-    let mut character = 0u8;
+    let mut character = 0u8; // I'd love to make this MaybeUninit to, ya' know, save the single instruction used to initalize to zero, but there's no stable way to read from stdin into uninitalized memory ):
     stdin.read_exact(std::slice::from_mut(&mut character)).unwrap();
 
-    let negative = character == 95;
+    let negative = character == 45;
     if !negative {
         if consume_line_end(character, stdin) {
             return Ok(None)
@@ -126,7 +127,10 @@ fn consume_number(stdin: &mut StdinLock) -> Result<Option<i128>, &'static str> {
     loop {
         stdin.read_exact(std::slice::from_mut(&mut character)).unwrap();
         if consume_line_end(character, stdin) {
-            return Ok(Some(number))
+            return Ok(Some(match negative {
+                true => -number,
+                false => number
+            }))
         }
 
         number = consume_digit(number, character)?;
@@ -161,7 +165,7 @@ fn consume_line_end(character: u8, stdin: &mut StdinLock) -> bool {
     if character == 13 {
         // Must be followed by line feed
         let mut character = 0u8;
-        stdin.read_exact(std::slice::from_mut(&mut character)).unwrap();
+        stdin.read_exact(std::slice::from_mut(&mut character)).unwrap(); 
         if character != 10 {
             panic!("Invalid input line formatting, can't determine line edge")
         }
@@ -181,7 +185,7 @@ fn choose<'a>(prompt: &str, options: &[&'a str]) -> (&'a str, usize) {
 
     let mut choice = integer("", ">");
 
-    while choice == 0 || choice > options.len() as i128 {
+    while choice <= 0 || choice > options.len() as i128 {
         println!("Invalid choice.");
         choice = integer("", ">")
     };
