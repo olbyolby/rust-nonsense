@@ -2,7 +2,8 @@ use std::{any::TypeId, io::Write, mem::MaybeUninit, ptr::NonNull, rc::Rc};
 
 
 
-
+/// An opaque, fixed-size type, containing some arbitrary data of another type.
+/// Safely(allegedly) handles dropping and cloning of it's inner type
 pub struct Arbitrary<const S: usize> {
     data: [MaybeUninit<u8>; S],
     dropper: unsafe fn(*mut ()),
