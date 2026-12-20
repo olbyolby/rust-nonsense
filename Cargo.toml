@@ -4,9 +4,65 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bytemuck = "1.25.2"
-indexmap = "2.14.2"
-libc = "0.2.191"
-thiserror = "2.0.21"
-userfaultfd = {version="0.9.0", features=["linux5_13","linux5_7","linux4_14"]}
-userfaultfd-sys = "0.6.0"
+bytemuck = { version = "1.25.2", optional = true }
+indexmap = { version = "2.14.2", optional = true }
+libc = { version = "0.2.191", optional = true }
+thiserror = { version = "2.0.21", optional = true }
+userfaultfd = {version="0.9.0", features=["linux5_13","linux5_7","linux4_14"], optional = true }
+userfaultfd-sys = { version = "0.6.0", optional = true }
+
+[features]
+address_io = []
+alloca = []
+arbitrary = []
+cpu_random = []
+safe_unsafe_meme = []
+safe_unsafe = []
+stack_arc = ["dep:indexmap"]
+stack_leak = []
+userfault = ["dep:thiserror", "dep:userfaultfd", "dep:userfaultfd-sys", "dep:libc"]
+
+[[bin]]
+name = "address_io"
+path = "src/bin/address_io.rs"
+required-features = ["address_io"]
+
+[[bin]]
+name = "alloca"
+path = "src/bin/alloca.rs"
+required-features = ["alloca"]
+
+[[bin]]
+name = "arbitrary"
+path = "src/bin/arbitrary.rs"
+required-features = ["arbitrary"]
+
+[[bin]]
+name = "cpu_random"
+path = "src/bin/cpu_random.rs"
+required-features = ["cpu_random"]
+
+[[bin]]
+name = "safe_unsafe_meme"
+path = "src/bin/safe_unsafe_meme.rs"
+required-features = ["safe_unsafe_meme"]
+
+[[bin]]
+name = "safe_unsafe"
+path = "src/bin/safe_unsafe.rs"
+required-features = ["safe_unsafe"]
+
+[[bin]]
+name = "stack_arc"
+path = "src/bin/stack_arc.rs"
+required-features = ["stack_arc"]
+
+[[bin]]
+name = "stack_leak"
+path = "src/bin/stack_leak.rs"
+required-features = ["stack_leak"]
+
+[[bin]]
+name = "userfault"
+path = "src/bin/userfault.rs"
+required-features = ["userfault"]

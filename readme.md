@@ -15,3 +15,4 @@ The contents here might be interesting to people for inspiration or courosity, b
 | stack_leak | Leak a local reference into a &'static reference by creating a function that never returns, preventing the reference from being invalidated |
 | userfault | Lazily read IO by using Linux's userfaultfd to do the IO only when the memory is actually read |
 | cpu_random | No-dependecy random number generation through the power of inline x86 assembly. Because I know how to write x86 assembly. :3 |
+| alloca | A pure-Rust(as in, no C or C++ code) implementation of `alloca()` using inline assembly, for Windows and Linux. |
