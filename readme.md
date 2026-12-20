@@ -16,3 +16,4 @@ The contents here might be interesting to people for inspiration or curiosity, b
 | userfault | Lazily read IO by using Linux's userfaultfd to do the IO only when the memory is actually read |
 | cpu_random | No-dependency random number generation through the power of inline x86 assembly. Because I know how to write x86 assembly. :3 |
 | alloca | A pure-Rust(as in, no C or C++ code) implementation of `alloca()` using inline assembly, for Windows and Linux. |
+| address_io | Technically, there's no reason you can't send and recieve memory addresses over IO. |
